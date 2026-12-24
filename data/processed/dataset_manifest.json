@@ -1,0 +1,247 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_utc": "2026-12-24T08:59:30.972880+00:00",
+  "phase": "Phase 1 \u2014 Initial Data Preparation Only",
+  "script": "src/phase1_prepare_data.py",
+  "script_version": "1.0.0",
+  "random_seed": 42,
+  "environment": {
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pandas_version": "3.1.2",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "matplotlib_version": "3.11.2",
+    "seaborn_version": "0.13.2"
+  },
+  "source_dataset": {
+    "filename": "precision_agriculture_dataset.csv",
+    "relative_path": "data/raw/precision_agriculture_dataset.csv",
+    "byte_size": 3254959,
+    "raw_line_count_incl_header": 15001,
+    "sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+    "sha256_matches_audit_baseline": true
+  },
+  "row_id_definition": "Sequential 0-indexed integer [0..14999] matching original raw CSV row order (excluding header). Immutable across all downstream steps.",
+  "target_column": "environmental_condition",
+  "target_classes": [
+    {
+      "class_label": "Optimal",
+      "count": 6383,
+      "percentage": 42.5533
+    },
+    {
+      "class_label": "Dry_Stress",
+      "count": 3557,
+      "percentage": 23.7133
+    },
+    {
+      "class_label": "Adverse",
+      "count": 3361,
+      "percentage": 22.4067
+    },
+    {
+      "class_label": "High_Humidity",
+      "count": 1094,
+      "percentage": 7.2933
+    },
+    {
+      "class_label": "Heat_Stress",
+      "count": 605,
+      "percentage": 4.0333
+    }
+  ],
+  "outputs": {
+    "data_clean_csv": {
+      "path": "data/processed/data_clean.csv",
+      "rows": 15000,
+      "cols": 25,
+      "columns": [
+        "row_id",
+        "timestamp",
+        "crop_type",
+        "growth_stage",
+        "air_temperature_c",
+        "relative_humidity_pct",
+        "soil_temperature_c",
+        "soil_moisture_pct",
+        "soil_ph",
+        "soil_ec_ds_m",
+        "nitrogen_mg_kg",
+        "phosphorus_mg_kg",
+        "potassium_mg_kg",
+        "atmospheric_pressure_hpa",
+        "solar_radiation_w_m2",
+        "light_intensity_lux",
+        "wind_speed_m_s",
+        "wind_direction_deg",
+        "rainfall_mm",
+        "leaf_wetness_pct",
+        "co2_ppm",
+        "evapotranspiration_mm",
+        "battery_level_pct",
+        "signal_strength_dbm",
+        "environmental_condition"
+      ],
+      "contains_learned_transforms": false
+    },
+    "data_metadata_csv": {
+      "path": "data/processed/data_metadata.csv",
+      "rows": 15000,
+      "cols": 7,
+      "columns": [
+        "row_id",
+        "timestamp",
+        "sensor_node_id",
+        "field_zone",
+        "latitude",
+        "longitude",
+        "sensor_status"
+      ]
+    },
+    "excluded_irrigation_leakage_audit_csv": {
+      "path": "data/processed/excluded_irrigation_leakage_audit.csv",
+      "rows": 15000,
+      "cols": 10,
+      "columns": [
+        "row_id",
+        "timestamp",
+        "environmental_condition",
+        "soil_moisture_pct",
+        "irrigation_status",
+        "irrigation_amount_l",
+        "water_flow_rate_l_min",
+        "dry_stress_exact_match",
+        "exclusion_rule",
+        "exclusion_reason"
+      ],
+      "audit_only_never_use_as_features": true
+    }
+  },
+  "excluded_leakage_columns": [
+    "irrigation_status",
+    "irrigation_amount_l",
+    "water_flow_rate_l_min"
+  ],
+  "metadata_columns_separated": [
+    "sensor_node_id",
+    "field_zone",
+    "latitude",
+    "longitude",
+    "sensor_status"
+  ],
+  "target_rule_raw_columns_retained": [
+    "soil_moisture_pct",
+    "air_temperature_c",
+    "relative_humidity_pct"
+  ],
+  "timestamp_audit": {
+    "format_expected": "YYYY-MM-DD HH:MM:SS",
+    "format_valid_count": 15000,
+    "parse_failures": 0,
+    "min_timestamp": "2024-01-01 00:00:00",
+    "max_timestamp": "2024-11-08 11:30:00",
+    "duration": "312 days 11:30:00",
+    "is_monotonically_increasing": true,
+    "is_strictly_increasing": true,
+    "expected_interval_minutes": 30,
+    "global_consecutive_pairs": 14999,
+    "global_exact_30min_pairs": 14999,
+    "expected_30min_slots": 15000,
+    "observed_unique_timestamps": 15000,
+    "missing_global_30min_slots": 0,
+    "global_axis_regular_30min": true,
+    "within_sensor_consecutive_pairs": 14970,
+    "within_sensor_exact_30min_pairs": 497,
+    "within_sensor_exact_30min_pct": 3.32,
+    "within_sensor_diff_min_minutes": 30.0,
+    "within_sensor_diff_median_minutes": 630.0,
+    "within_sensor_diff_mean_minutes": 898.35,
+    "within_sensor_diff_max_minutes": 8040.0
+  },
+  "target_rule_and_leakage_audit": {
+    "cascade_exact_matches": 14991,
+    "cascade_total_rows": 15000,
+    "cascade_match_pct": 99.94,
+    "cascade_exceptions_count": 9,
+    "strict_exact_matches": 14994,
+    "strict_match_pct": 99.96,
+    "strict_exceptions_count": 6,
+    "total_unique_boundary_exception_rows": 15,
+    "strict_exception_row_ids": [
+      1183,
+      1491,
+      2118,
+      7586,
+      10711,
+      10929
+    ],
+    "mixed_exception_row_ids": [
+      264,
+      1888,
+      1940,
+      6123,
+      6646,
+      7706,
+      7823,
+      8713,
+      9383
+    ],
+    "all_exceptions_on_2dec_rounding_boundary": true,
+    "irrigation_actuation_leakage": {
+      "irrigation_status_on_equals_dry_stress": true,
+      "irrigation_amount_pos_equals_dry_stress": true,
+      "water_flow_pos_equals_dry_stress": true,
+      "dry_stress_count": 3557,
+      "irrigation_on_count": 3557
+    }
+  },
+  "available_instruction_pdf": "instructions/Detailled workfolw_Part1_Mini project.pdf",
+  "missing_reference_documents": [
+    "instructions/project_requirements.pdf",
+    "instructions/All files_CSV.pdf",
+    "Precision Agriculture Monitoring mini_project.pdf (cited on p. 9 of available PDF)"
+  ],
+  "unresolved_assignment_ambiguities": [
+    {
+      "id": "A1",
+      "topic": "StratifiedKFold configuration",
+      "detail": "Step 6 (p. 3) specifies 10 folds x 3 repetitions (30 evaluations), whereas Step 11.1 (p. 5) specifies 5 folds."
+    },
+    {
+      "id": "A2",
+      "topic": "Development/test split ratio",
+      "detail": "Step 5 (p. 2) prescribes chronological [DEV][24h GAP][FINAL TEST] without stating a split ratio or cutoff date."
+    },
+    {
+      "id": "A3",
+      "topic": "Prediction horizon / task framing",
+      "detail": "Unspecified whether the task is concurrent classification (X_t -> y_t) or future forecasting (X_<=t -> y_t+h). Target is deterministically derived from simultaneous soil_moisture_pct, air_temperature_c, and relative_humidity_pct (modulo 6 strict-rule and 9 mixed-rule 2-decimal rounding-boundary exceptions; 15 unique boundary rows total)."
+    },
+    {
+      "id": "A4",
+      "topic": "Spatial GroupKFold conflict",
+      "detail": "Step 8 rule 27 instructs not to fabricate spatial groups when none are reliable; Step 11.1 lists GroupKFold by sensor_node_id and field_zone. Data show all 30 sensors appear in all 5 zones with non-fixed coords."
+    },
+    {
+      "id": "A5",
+      "topic": "Part 2 deadline inconsistency",
+      "detail": "Page 9 lists Part 1 deadline as '24 December 2026' and Part 2 (Steps A-E, after winter break) as '14 Janvier 2026'."
+    },
+    {
+      "id": "A6",
+      "topic": "Missing companion documents",
+      "detail": "instructions/project_requirements.pdf, instructions/All files_CSV.pdf, and Precision Agriculture Monitoring mini_project.pdf are absent; schemas were validated against Detailled workfolw_Part1_Mini project.pdf."
+    },
+    {
+      "id": "A7",
+      "topic": "PM2.5 template leftover",
+      "detail": "Step 11.1 (p. 5) and Step 11.2 (p. 6) refer to 'PM2.5', which does not exist in the dataset. Target column is environmental_condition."
+    },
+    {
+      "id": "A8",
+      "topic": "Within-sensor vs global lags",
+      "detail": "Step 10 mentions within-sensor lags, but individual sensor observations are irregularly spaced (median 630 min) whereas global axis is exact 30 min."
+    }
+  ]
+}

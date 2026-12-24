@@ -1,0 +1,16 @@
+{
+  "is_valid_spatial_cv": false,
+  "n_sensors": 30,
+  "n_zones": 5,
+  "n_sensors_fixed_coords": 0,
+  "n_sensors_in_all_zones": 30,
+  "decision": "REJECT_GEOGRAPHICAL_GROUPKFOLD: 0/30 sensors have fixed coordinates and 30/30 appear across all 5 overlapping field zones. Geographical spatial generalization cannot be assessed with this dataset.",
+  "stress_test_mode": "none",
+  "n_folds": 0,
+  "grouping_columns_evaluated": [
+    "sensor_node_id",
+    "field_zone"
+  ],
+  "dataset_sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+  "dataset_version": "1.0.0"
+}

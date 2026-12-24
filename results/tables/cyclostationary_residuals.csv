@@ -1,0 +1,21 @@
+variable,n_obs,diurnal_slot_mean_range,diurnal_variance_explained_pct,raw_lag1_autocorr,raw_lag48_autocorr,resid_lag1_autocorr,resid_lag2_autocorr,resid_lag48_autocorr,is_strongly_cyclostationary,interpretation
+air_temperature_c,15000,12.3469,85.1,0.837172,0.847837,-0.001917,-0.001164,-0.021557,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+relative_humidity_pct,15000,30.1089,69.41,0.682439,0.693473,0.002227,-0.006128,-0.002906,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+soil_temperature_c,15000,12.2269,78.9,0.776843,0.78785,0.003758,-0.001969,-0.005935,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+soil_moisture_pct,15000,4.1468,0.31,-0.005378,0.007134,-0.00519,-0.001498,0.004053,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+soil_ph,15000,0.2305,0.36,0.001683,0.008703,0.002371,-0.009281,0.005098,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+soil_ec_ds_m,15000,0.1104,0.28,0.000386,-0.015853,-0.000173,-0.000872,-0.018687,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+nitrogen_mg_kg,15000,7.1454,0.39,0.004789,0.016299,0.004386,-0.001693,0.012356,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+phosphorus_mg_kg,15000,3.5871,0.28,0.004813,0.009295,0.004918,0.003661,0.006494,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+potassium_mg_kg,15000,7.2181,0.38,-0.004516,0.002695,-0.005258,-0.000697,-0.001133,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+atmospheric_pressure_hpa,15000,1.699,0.32,-0.006285,-0.001513,-0.005899,-0.003571,-0.00479,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+solar_radiation_w_m2,15000,721.7903,94.86,0.921252,0.946721,-0.001742,0.010175,-0.037123,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+light_intensity_lux,15000,72007.741,92.86,0.902021,0.926883,-0.005681,0.00945,-0.024601,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+wind_speed_m_s,15000,0.5343,0.32,0.008271,0.001666,0.008416,0.005396,-0.001461,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+wind_direction_deg,15000,25.2515,0.27,-0.00261,-0.000622,-0.002915,-0.003688,-0.003302,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+rainfall_mm,15000,0.8288,0.26,0.005389,-0.009574,0.005796,-0.009735,-0.012238,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+leaf_wetness_pct,15000,18.3749,28.79,0.279511,0.275749,-0.003513,-0.006066,-0.017238,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+co2_ppm,15000,12.3742,0.44,0.008868,0.021821,0.00936,-0.009919,0.017581,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+evapotranspiration_mm,15000,3.5856,95.53,0.935698,0.954291,0.011759,0.003475,-0.023928,True,Strong 24-h periodicity accounts for most linear autocorrelation; removing 48-slot means leaves near-zero short-lag linear autocorrelation (does not prove strict IID).
+battery_level_pct,15000,3.5067,0.28,-0.003467,-0.007007,-0.003008,0.001523,-0.009817,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.
+signal_strength_dbm,15000,3.0543,0.33,-0.009212,-0.005043,-0.008689,-0.001496,-0.008455,False,Weak/absent 24-h cycle; short-lag linear autocorrelation is already negligible.

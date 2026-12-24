@@ -1,0 +1,5 @@
+var_x,var_y,lag_definition,sample_size_n,pearson_r,p_value,note
+rainfall_mm,soil_moisture_pct,"within_sensor_row_lag=-1 (IRREGULAR median 630 min, NOT 30 min)",14970,-0.013323,1.031e-01,Confirms no hidden within-sensor lag signal under irregular sensor spacing.
+air_temperature_c,target_is_Heat_Stress,"within_sensor_row_lag=-1 (IRREGULAR median 630 min, NOT 30 min)",14970,0.008802,2.815e-01,Confirms no hidden within-sensor lag signal under irregular sensor spacing.
+soil_moisture_pct,target_is_Dry_Stress,"within_sensor_row_lag=-1 (IRREGULAR median 630 min, NOT 30 min)",14970,-0.001913,8.150e-01,Confirms no hidden within-sensor lag signal under irregular sensor spacing.
+relative_humidity_pct,target_is_High_Humidity,"within_sensor_row_lag=-1 (IRREGULAR median 630 min, NOT 30 min)",14970,0.022634,5.615e-03,Confirms no hidden within-sensor lag signal under irregular sensor spacing.

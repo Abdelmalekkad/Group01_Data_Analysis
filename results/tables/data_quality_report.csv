@@ -1,0 +1,33 @@
+column_name,inferred_dtype,semantic_role,row_count,non_null_count,missing_count,missing_pct,sentinel_missing_count,whitespace_issue_count,nunique,exact_duplicate_rows_global,duplicate_rows_excl_timestamp_global,duplicate_timestamps_global,duplicate_timestamp_sensor_pairs_global,invalid_dtype_count,domain_rule,invalid_value_count,timestamp_parse_failures,notes
+timestamp,str,timestamp,15000,15000,0,0.0,0,0,15000,0,0,0,0,0,ISO YYYY-MM-DD HH:MM:SS; regular 30-min global axis,0,0,range=2024-01-01 00:00:00 to 2024-11-08 11:30:00; missing_global_slots=0
+sensor_node_id,str,audit_spatial_device_metadata,15000,15000,0,0.0,0,0,30,0,0,0,0,0,valid string/categorical label,0,0,
+field_zone,str,audit_spatial_device_metadata,15000,15000,0,0.0,0,0,5,0,0,0,0,0,valid string/categorical label,0,0,
+latitude,float64,audit_spatial_device_metadata,15000,15000,0,0.0,0,0,14957,0,0,0,0,0,"valid latitude [-90, 90] deg",0,0,
+longitude,float64,audit_spatial_device_metadata,15000,15000,0,0.0,0,0,14929,0,0,0,0,0,"valid longitude [-180, 180] deg",0,0,
+crop_type,str,retained_raw_predictor,15000,15000,0,0.0,0,0,5,0,0,0,0,0,valid string/categorical label,0,0,
+growth_stage,str,retained_raw_predictor,15000,15000,0,0.0,0,0,5,0,0,0,0,0,valid string/categorical label,0,0,
+air_temperature_c,float64,retained_raw_predictor_target_rule_input,15000,15000,0,0.0,0,0,1929,0,0,0,0,0,"plausible ambient air temp [-20, 60] C",0,0,retained raw measurement; input to deterministic target rule
+relative_humidity_pct,float64,retained_raw_predictor_target_rule_input,15000,15000,0,0.0,0,0,4780,0,0,0,0,0,"percentage [0, 100] %",0,0,"boundary_clustering: exact_min(30.0)=2, exact_max(98.0)=34; retained raw measurement; input to deterministic target rule"
+soil_temperature_c,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,2041,0,0,0,0,0,"plausible soil temp [-20, 70] C",0,0,"boundary_clustering: exact_min(14.0)=47, exact_max(38.0)=1"
+soil_moisture_pct,float64,retained_raw_predictor_target_rule_input,15000,15000,0,0.0,0,0,5471,0,0,0,0,0,"percentage [0, 100] %",0,0,"boundary_clustering: exact_min(10.0)=131, exact_max(95.0)=6; retained raw measurement; input to deterministic target rule"
+soil_ph,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,396,0,0,0,0,0,"pH scale [0, 14]",0,0,"boundary_clustering: exact_min(4.5)=39, exact_max(8.5)=44"
+soil_ec_ds_m,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,301,0,0,0,0,0,non-negative electrical conductivity >= 0 dS/m,0,0,"boundary_clustering: exact_min(0.2)=56, exact_max(3.41)=1"
+nitrogen_mg_kg,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,7452,0,0,0,0,0,non-negative concentration >= 0 mg/kg,0,0,"boundary_clustering: exact_min(15.0)=208, exact_max(150.0)=10"
+phosphorus_mg_kg,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,5435,0,0,0,0,0,non-negative concentration >= 0 mg/kg,0,0,"boundary_clustering: exact_min(10.0)=141, exact_max(100.0)=2"
+potassium_mg_kg,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,7459,0,0,0,0,0,non-negative concentration >= 0 mg/kg,0,0,"boundary_clustering: exact_min(20.0)=115, exact_max(160.0)=10"
+atmospheric_pressure_hpa,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,3147,0,0,0,0,0,"surface pressure [870, 1085] hPa",0,0,"boundary_clustering: exact_min(982.94)=1, exact_max(1030.0)=34"
+solar_radiation_w_m2,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,6582,0,0,0,0,0,"solar irradiance [0, 1400] W/m2",0,0,"boundary_clustering: exact_min(0.0)=8126, exact_max(949.23)=1"
+light_intensity_lux,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,6821,0,0,0,0,0,"illuminance [0, 150000] lux",0,0,"boundary_clustering: exact_min(0.0)=8126, exact_max(100000.0)=52"
+wind_speed_m_s,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,1044,0,0,0,0,0,"non-negative wind speed [0, 100] m/s",0,0,"boundary_clustering: exact_min(0.01)=1, exact_max(15.0)=12"
+wind_direction_deg,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,12189,0,0,0,0,0,"compass bearing [0, 360) deg",0,0,
+rainfall_mm,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,1236,0,0,0,0,0,non-negative rainfall >= 0 mm,0,0,"boundary_clustering: exact_min(0.0)=12808, exact_max(39.07)=1"
+leaf_wetness_pct,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,4704,0,0,0,0,0,"percentage [0, 100] %",0,0,
+co2_ppm,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,9895,0,0,0,0,0,"plausible ambient CO2 [250, 2000] ppm",0,0,"boundary_clustering: exact_min(300.0)=51, exact_max(600.34)=1"
+evapotranspiration_mm,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,512,0,0,0,0,0,non-negative ET >= 0 mm,0,0,"unresolved_unit_plausibility_anomaly: complete-day 48-slot sums range 89.08-101.01 mm/day (mean 94.86 mm/day), exceeding typical daily ET magnitudes without authoritative unit documentation; raw values retained unmodified"
+irrigation_status,str,excluded_leakage_audit_only,15000,15000,0,0.0,0,0,2,0,0,0,0,0,valid string/categorical label,0,0,direct target leakage (1:1 Dry_Stress identity); excluded from data_clean.csv
+irrigation_amount_l,float64,excluded_leakage_audit_only,15000,15000,0,0.0,0,0,2807,0,0,0,0,0,non-negative water volume >= 0 L,0,0,"boundary_clustering: exact_min(0.0)=11443, exact_max(79.99)=1"
+water_flow_rate_l_min,float64,excluded_leakage_audit_only,15000,15000,0,0.0,0,0,1217,0,0,0,0,0,non-negative flow rate >= 0 L/min,0,0,"boundary_clustering: exact_min(0.0)=11443, exact_max(15.0)=2"
+battery_level_pct,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,5376,0,0,0,0,0,"percentage [0, 100] %",0,0,"boundary_clustering: exact_min(10.0)=3, exact_max(100.0)=1266"
+signal_strength_dbm,float64,retained_raw_predictor,15000,15000,0,0.0,0,0,4737,0,0,0,0,0,"RF RSSI [-120, 0] dBm",0,0,"boundary_clustering: exact_min(-100.0)=25, exact_max(-30.0)=29"
+sensor_status,str,audit_spatial_device_metadata,15000,15000,0,0.0,0,0,3,0,0,0,0,0,valid string/categorical label,0,0,
+environmental_condition,str,target,15000,15000,0,0.0,0,0,5,0,0,0,0,0,valid string/categorical label,0,0,5-class categorical target variable

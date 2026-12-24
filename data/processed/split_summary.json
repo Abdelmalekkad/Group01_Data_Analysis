@@ -1,0 +1,31 @@
+{
+  "generated_utc": "2026-12-24T14:34:58.902316+00:00",
+  "dataset_sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+  "dataset_version": "1.0.0",
+  "target_column": "environmental_condition",
+  "split_rule": "ratio:0.80",
+  "prediction_horizon_steps": 0,
+  "lookback_window_steps": 0,
+  "min_required_gap_rows": 48,
+  "gap_rows": 48,
+  "gap_hours_verified_global_30min": 24.0,
+  "counts": {
+    "total": 15000,
+    "development": 11962,
+    "gap": 48,
+    "test": 2990
+  },
+  "date_boundaries": {
+    "development_start": "2024-01-01 00:00:00",
+    "development_end": "2024-09-06 04:30:00",
+    "gap_start": "2024-09-06 05:00:00",
+    "gap_end": "2024-09-07 04:30:00",
+    "test_start": "2024-09-07 05:00:00",
+    "test_end": "2024-11-08 11:30:00"
+  },
+  "suitability_assessment": {
+    "future_time_test": "Suitable as chronological holdout over observed span (no monthly drift observed).",
+    "random_stratified_cv": "StratifiedKFold inside development tests exchangeable accuracy, not future generalization.",
+    "spatial_new_location_test": "NOT suitable: all 30 sensors and 5 overlapping zones appear in both dev and test."
+  }
+}

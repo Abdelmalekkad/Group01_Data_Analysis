@@ -1,0 +1,13 @@
+{
+  "n_splits": 5,
+  "gap": 48,
+  "prediction_horizon_steps": 0,
+  "lookback_window_steps": 0,
+  "min_required_gap_rows": 48,
+  "timestamp_column": "timestamp",
+  "ordering_rule": "ascending_global_timestamp_verified_30min",
+  "target_column": "environmental_condition",
+  "dataset_sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+  "dataset_version": "1.0.0",
+  "development_rows": 11962
+}

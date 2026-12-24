@@ -1,0 +1,25 @@
+metric,value,interpretation
+total_observations,15000,
+unique_timestamps,15000,
+duplicate_timestamps,0,
+min_timestamp,2024-01-01 00:00:00,
+max_timestamp,2024-11-08 11:30:00,
+span_days,312.4792,
+is_strictly_chronological,True,
+expected_interval_minutes,30,
+expected_30min_slots,15000,
+missing_global_intervals,0,
+global_exact_30min_pairs,14999,
+global_total_pairs,14999,
+global_min_diff_min,30.0,
+global_max_diff_min,30.0,
+global_axis_regular_30min,True,Verified exact 30-min global spacing (48 rows = 24 h globally ONLY).
+global_rows_per_24h,48,
+within_sensor_total_pairs,14970,
+within_sensor_exact_30min_pairs,497,
+within_sensor_exact_30min_pct,3.32,Individual sensor sampling is irregular; 1 within-sensor row lag != 30 min.
+within_sensor_median_diff_min,630.0,
+within_sensor_mean_diff_min,898.35,
+within_sensor_max_diff_min,8040.0,
+within_sensor_gaps_gt_24h,2924,
+sparse_partial_periods,2024-11 (n=360),Partial final month (2024-11-01 to 2024-11-08 11:30); no missing interior slots.

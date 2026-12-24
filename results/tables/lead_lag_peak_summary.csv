@@ -1,0 +1,14 @@
+var_x,var_y,pair_description,lag_hours,lag_direction,pearson_r,sample_size_n,best_past_lag_hours,best_past_r
+solar_radiation_w_m2,air_temperature_c,diurnal driver -> temperature,0.0,contemporaneous,0.819012,15000,-0.5,0.805537
+solar_radiation_w_m2,evapotranspiration_mm,diurnal driver -> ET,0.0,contemporaneous,0.973353,15000,-0.5,0.917482
+solar_radiation_w_m2,light_intensity_lux,redundant optical sensors,0.0,contemporaneous,0.989516,15000,-0.5,0.911612
+air_temperature_c,soil_temperature_c,thermal coupling,0.0,contemporaneous,0.96143,15000,-0.5,0.80634
+air_temperature_c,relative_humidity_pct,diurnal anti-correlation,0.0,contemporaneous,-0.766182,15000,-0.5,-0.760012
+relative_humidity_pct,leaf_wetness_pct,moisture -> canopy wetness,0.0,contemporaneous,0.637315,15000,-0.5,0.442639
+rainfall_mm,soil_moisture_pct,rain -> soil moisture response,0.0,contemporaneous,0.167621,15000,-5.5,-0.018815
+rainfall_mm,leaf_wetness_pct,rain -> canopy wetness response,0.0,contemporaneous,0.36154,15000,-6.0,-0.014452
+air_temperature_c,soil_moisture_pct,cross-domain check,-5.5,past_to_present,-0.013611,14989,-5.5,-0.013611
+nitrogen_mg_kg,soil_moisture_pct,independent control pair,2.0,future_to_present,-0.01389,14996,-2.5,0.012775
+soil_moisture_pct,target_is_Dry_Stress,rule-input -> Dry_Stress indicator,0.0,contemporaneous,-0.726695,15000,-2.5,-0.017036
+air_temperature_c,target_is_Heat_Stress,rule-input -> Heat_Stress indicator,0.0,contemporaneous,0.351544,15000,-0.5,0.23654
+relative_humidity_pct,target_is_High_Humidity,rule-input -> High_Humidity indicator,0.0,contemporaneous,0.470781,15000,-0.5,0.279612

@@ -1,0 +1,6 @@
+target_column,class_label,count,percentage,proportion,rank,majority_to_class_ratio
+environmental_condition,Optimal,6383,42.5533,0.425533,1,1.0
+environmental_condition,Dry_Stress,3557,23.7133,0.237133,2,1.7945
+environmental_condition,Adverse,3361,22.4067,0.224067,3,1.8991
+environmental_condition,High_Humidity,1094,7.2933,0.072933,4,5.8346
+environmental_condition,Heat_Stress,605,4.0333,0.040333,5,10.5504
