@@ -779,3 +779,100 @@ class TestPhase42RemediationOutputSafety:
                 finally:
                     plt.close(fig)
             assert existing.read_bytes() == b"ORIGINAL"
+
+
+class TestPhase42StreamingMemoryRemediation:
+    def test_streaming_gzip_writer_header_once_order_precision_and_exclusive(self, tmp_path) -> None:
+        import gzip
+
+        df = _synthetic_dev_df(n=40, seed=21)
+        cfg = bm._make_config("B", "dummy", "none", False)
+        f1 = bm.FoldSpec("syn_strat", 1, 1, tuple(range(20, 40)), tuple(range(0, 20)))
+        f2 = bm.FoldSpec("syn_strat", 1, 2, tuple(range(0, 20)), tuple(range(20, 40)))
+        _, p1, cm1 = bm.run_single_fold(cfg, f1, df)
+        _, p2, cm2 = bm.run_single_fold(cfg, f2, df)
+
+        gz_path = tmp_path / "streamed_preds.csv.gz"
+        with bm.StreamingPredictionsGzipWriter(gz_path) as writer:
+            writer.write_chunk(p1)
+            writer.write_chunk(p2)
+            assert writer.rows_written == 40
+
+        # Header written strictly once
+        with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+            lines = [ln for ln in fh.read().splitlines() if ln]
+        expected_header = ",".join(p1.columns)
+        assert lines[0] == expected_header
+        assert sum(1 for ln in lines if ln == expected_header) == 1
+        assert len(lines) == 41  # 1 header + 40 rows
+
+        # Combined reloaded records match exact schema, row order, and values
+        combined = pd.read_csv(gz_path)
+        expected_combined = pd.concat([p1, p2], ignore_index=True)
+        assert list(combined.columns) == list(expected_combined.columns)
+        assert combined["row_id"].tolist() == expected_combined["row_id"].tolist()
+        assert combined["y_true"].tolist() == expected_combined["y_true"].tolist()
+        assert combined["y_pred"].tolist() == expected_combined["y_pred"].tolist()
+        for cls in p4c.TARGET_CLASSES:
+            assert np.allclose(
+                combined[f"proba_{cls}"].to_numpy(),
+                expected_combined[f"proba_{cls}"].to_numpy(),
+                atol=1e-9,
+            )
+
+        # Bounded chunked probability reload check passes at atol=1e-7
+        assert bm.validate_reloaded_probabilities_chunked(gz_path, atol=bm.PROBA_RELOAD_ATOL, chunksize=7) == 40
+
+        # Schema mismatch rejected mid-stream
+        gz_bad = tmp_path / "bad_schema.csv.gz"
+        with pytest.raises(ValueError, match="schema mismatch"):
+            with bm.StreamingPredictionsGzipWriter(gz_bad) as writer:
+                writer.write_chunk(p1)
+                writer.write_chunk(p2.drop(columns=["y_pred"]))
+
+        # Exclusive creation prevents overwriting existing file
+        orig_bytes = gz_path.read_bytes()
+        with pytest.raises(FileExistsError):
+            with bm.StreamingPredictionsGzipWriter(gz_path):
+                pass
+        assert gz_path.read_bytes() == orig_bytes
+
+        # Per-config OOF slice matches full DataFrame OOF aggregation
+        oof_cols = [
+            "validation_strategy",
+            "config_id",
+            "feature_set",
+            "model_name",
+            "scaling_mode",
+            "use_class_weight",
+            "repeat_id",
+            "row_id",
+            "y_true",
+            "y_pred",
+        ]
+        oof_full = bm.aggregate_stratified_repeat_oof(expected_combined, set(range(40)))
+        oof_slim = bm.aggregate_stratified_repeat_oof(
+            pd.concat([p1.loc[:, oof_cols], p2.loc[:, oof_cols]], ignore_index=True),
+            set(range(40)),
+        )
+        pd.testing.assert_frame_equal(oof_full, oof_slim)
+
+        # Temporal confusion-matrix aggregation matches summed non-overlapping counts
+        cm_rows = bm.confusion_matrix_long_form(
+            cfg.config_id,
+            "time_series_split_5_gap48",
+            cfg.feature_set,
+            (cm1 + cm2).astype(np.float64),
+            aggregation_note="sum_over_non_overlapping_folds",
+        )
+        cm_df = pd.DataFrame(cm_rows)
+        assert len(cm_df) == 25
+        assert cm_df["count"].sum() == 40.0
+
+    def test_exec_strategy_streams_instead_of_retaining_pred_parts(self) -> None:
+        import inspect
+
+        src = inspect.getsource(bm.run_phase4_2_benchmark)
+        assert "StreamingPredictionsGzipWriter" in src
+        assert "pred_parts" not in src
+        assert "gc.collect()" in src

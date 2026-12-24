@@ -29,6 +29,7 @@ Key safeguards:
 from __future__ import annotations
 
 import argparse
+import gc
 import gzip
 import hashlib
 import json
@@ -300,20 +301,88 @@ def _write_text_exclusive(content: str, out_path: Path) -> None:
         raise
 
 
+class StreamingPredictionsGzipWriter:
+    """Incrementally stream fold prediction DataFrames to an exclusive .csv.gz file.
+
+    Avoids accumulating all folds in RAM while preserving exact column order,
+    row order, %.10f probability precision, deterministic gzip header (mtime=0),
+    and exclusive file creation (mode='xb').
+    """
+
+    def __init__(self, out_path: Path, *, float_format: str = PROBA_FLOAT_FORMAT) -> None:
+        self.out_path = out_path
+        self.float_format = float_format
+        self._raw_fh: Any = None
+        self._gz_fh: Any = None
+        self._header_written: bool = False
+        self._expected_columns: Optional[list[str]] = None
+        self.rows_written: int = 0
+
+    def __enter__(self) -> "StreamingPredictionsGzipWriter":
+        self.out_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self._raw_fh = self.out_path.open("xb")
+            self._gz_fh = gzip.GzipFile(fileobj=self._raw_fh, mode="wb", mtime=0)
+        except Exception as exc:
+            if self._raw_fh is not None:
+                self._raw_fh.close()
+                self._raw_fh = None
+            logger.error("Failed to open streaming gzip output %s (no deletion performed): %s", self.out_path, exc)
+            raise
+        return self
+
+    def write_chunk(self, pred_df: pd.DataFrame) -> None:
+        if self._gz_fh is None:
+            raise RuntimeError("StreamingPredictionsGzipWriter is not open.")
+        cols = list(pred_df.columns)
+        if self._expected_columns is None:
+            self._expected_columns = cols
+        elif cols != self._expected_columns:
+            raise ValueError(
+                f"Streamed prediction schema mismatch: got {cols}, expected {self._expected_columns}."
+            )
+        csv_bytes = pred_df.to_csv(
+            index=False,
+            header=not self._header_written,
+            float_format=self.float_format,
+        ).encode("utf-8")
+        self._gz_fh.write(csv_bytes)
+        self._header_written = True
+        self.rows_written += int(len(pred_df))
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        try:
+            if self._gz_fh is not None:
+                self._gz_fh.close()
+        finally:
+            self._gz_fh = None
+            if self._raw_fh is not None:
+                self._raw_fh.close()
+                self._raw_fh = None
+        if exc is not None:
+            logger.error("Streaming gzip write aborted at %s (no automatic deletion performed): %s", self.out_path, exc)
+
+
 def write_predictions_gzip(pred_df: pd.DataFrame, out_path: Path) -> None:
     """Write predictions deterministically to gzip CSV with %.10f and exclusive creation."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        with out_path.open("xb") as raw_fh:
-            with gzip.GzipFile(fileobj=raw_fh, mode="wb", mtime=0) as gz_fh:
-                csv_bytes = pred_df.to_csv(
-                    index=False,
-                    float_format=PROBA_FLOAT_FORMAT,
-                ).encode("utf-8")
-                gz_fh.write(csv_bytes)
-    except Exception as exc:
-        logger.error("Gzip write failed at %s (no automatic deletion performed): %s", out_path, exc)
-        raise
+    with StreamingPredictionsGzipWriter(out_path, float_format=PROBA_FLOAT_FORMAT) as writer:
+        writer.write_chunk(pred_df)
+
+
+def validate_reloaded_probabilities_chunked(
+    pred_path: Path,
+    target_classes: tuple[str, ...] = p4c.TARGET_CLASSES,
+    *,
+    atol: float = PROBA_RELOAD_ATOL,
+    chunksize: int = 50000,
+) -> int:
+    """Validate probability sums on a serialized .csv.gz file in bounded RAM."""
+    proba_cols = [f"proba_{c}" for c in target_classes]
+    total_rows = 0
+    for chunk in pd.read_csv(pred_path, usecols=proba_cols, chunksize=chunksize):
+        validate_reloaded_probabilities(chunk, target_classes=target_classes, atol=atol)
+        total_rows += int(len(chunk))
+    return total_rows
 
 
 def _save_figure_exclusive(fig: Any, out_path: Path, dpi: int = config.FIGURE_DPI) -> None:
@@ -977,7 +1046,9 @@ def run_single_fold(
     for i, cls in enumerate(target_classes):
         pred_data[f"proba_{cls}"] = proba_aligned[:, i]
 
-    return metric_row, pd.DataFrame(pred_data), cm
+    pred_df = pd.DataFrame(pred_data)
+    del pipeline, estimator, X_train, X_val, proba_raw, proba_aligned, train_slice, val_slice
+    return metric_row, pred_df, cm
 
 
 def aggregate_stratified_repeat_oof(
@@ -1271,52 +1342,82 @@ def run_phase4_2_benchmark(
         is_stratified: bool,
     ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         metric_rows: list[dict[str, Any]] = []
-        pred_parts: list[pd.DataFrame] = []
+        repeat_oof_parts: list[pd.DataFrame] = []
         cm_rows: list[dict[str, Any]] = []
+        oof_cols = [
+            "validation_strategy",
+            "config_id",
+            "feature_set",
+            "model_name",
+            "scaling_mode",
+            "use_class_weight",
+            "repeat_id",
+            "row_id",
+            "y_true",
+            "y_pred",
+        ]
+        pred_path = out_paths["strat_fold_predictions" if is_stratified else "temp_fold_predictions"]
 
-        for idx, exp_cfg in enumerate(matrix, start=1):
-            logger.info(
-                "[%s] (%d/%d) Running %s",
-                "stratified" if is_stratified else "temporal",
-                idx,
-                len(matrix),
-                exp_cfg.config_id,
-            )
-            cm_accum = np.zeros((len(p4c.TARGET_CLASSES), len(p4c.TARGET_CLASSES)), dtype=np.float64)
-            for fold in folds:
-                mrow, pdf, cm = run_single_fold(exp_cfg, fold, dev_df)
-                metric_rows.append(mrow)
-                pred_parts.append(pdf)
-                cm_accum += cm
-
-            denom = 3.0 if is_stratified else 1.0
-            agg_note = (
-                "mean_count_per_repeat_n11962"
-                if is_stratified
-                else "sum_over_5_non_overlapping_folds_n9965"
-            )
-            cm_rows.extend(
-                confusion_matrix_long_form(
+        with StreamingPredictionsGzipWriter(pred_path, float_format=PROBA_FLOAT_FORMAT) as pred_writer:
+            for idx, exp_cfg in enumerate(matrix, start=1):
+                logger.info(
+                    "[%s] (%d/%d) Running %s",
+                    "stratified" if is_stratified else "temporal",
+                    idx,
+                    len(matrix),
                     exp_cfg.config_id,
-                    folds[0].validation_strategy,
-                    exp_cfg.feature_set,
-                    cm_accum / denom,
-                    aggregation_note=agg_note,
                 )
+                cm_accum = np.zeros((len(p4c.TARGET_CLASSES), len(p4c.TARGET_CLASSES)), dtype=np.float64)
+                cfg_oof_parts: list[pd.DataFrame] = []
+
+                for fold in folds:
+                    mrow, pdf, cm = run_single_fold(exp_cfg, fold, dev_df)
+                    metric_rows.append(mrow)
+                    pred_writer.write_chunk(pdf)
+                    if is_stratified:
+                        cfg_oof_parts.append(pdf.loc[:, oof_cols].copy())
+                    cm_accum += cm
+                    del pdf, cm
+
+                if is_stratified:
+                    cfg_oof_df = pd.concat(cfg_oof_parts, ignore_index=True)
+                    repeat_oof_parts.append(aggregate_stratified_repeat_oof(cfg_oof_df, dev_ids))
+                    del cfg_oof_parts, cfg_oof_df
+
+                denom = 3.0 if is_stratified else 1.0
+                agg_note = (
+                    "mean_count_per_repeat_n11962"
+                    if is_stratified
+                    else "sum_over_5_non_overlapping_folds_n9965"
+                )
+                cm_rows.extend(
+                    confusion_matrix_long_form(
+                        exp_cfg.config_id,
+                        folds[0].validation_strategy,
+                        exp_cfg.feature_set,
+                        cm_accum / denom,
+                        aggregation_note=agg_note,
+                    )
+                )
+                # Release temporary buffers aggressively, especially after Random Forest configs
+                if exp_cfg.model_name == "random_forest":
+                    gc.collect()
+
+        gc.collect()
+        reloaded_rows = validate_reloaded_probabilities_chunked(
+            pred_path, atol=PROBA_RELOAD_ATOL, chunksize=50000
+        )
+        if reloaded_rows != pred_writer.rows_written:
+            raise ValueError(
+                f"Reloaded prediction row count mismatch: reloaded={reloaded_rows}, written={pred_writer.rows_written}."
             )
 
         metrics_df = pd.DataFrame(metric_rows)
-        preds_df = pd.concat(pred_parts, ignore_index=True)
         cm_df = pd.DataFrame(cm_rows)
-
-        pred_path = out_paths["strat_fold_predictions" if is_stratified else "temp_fold_predictions"]
-        write_predictions_gzip(preds_df, pred_path)
-        reloaded = pd.read_csv(pred_path, usecols=[f"proba_{c}" for c in p4c.TARGET_CLASSES])
-        validate_reloaded_probabilities(reloaded, atol=PROBA_RELOAD_ATOL)
 
         repeat_oof_df: Optional[pd.DataFrame] = None
         if is_stratified:
-            repeat_oof_df = aggregate_stratified_repeat_oof(preds_df, dev_ids)
+            repeat_oof_df = pd.concat(repeat_oof_parts, ignore_index=True)
             _write_csv_exclusive(repeat_oof_df, out_paths["strat_repeat_oof"])
 
         cmp_df = aggregate_compare_cv(metrics_df, repeat_oof_df=repeat_oof_df)
