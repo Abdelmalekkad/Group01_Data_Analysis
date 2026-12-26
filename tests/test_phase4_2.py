@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import json
 from pathlib import Path
 
 import numpy as np
@@ -113,8 +114,19 @@ class TestPhase42MatrixAndGuards:
         assert bm.PHASE4_2_STRAT_DIR == config.TABLES_DIR / "phase4_2" / "stratified"
         assert bm.PHASE4_2_TEMP_DIR == config.TABLES_DIR / "phase4_2" / "temporal"
         assert bm.PHASE4_2_FIGURES_DIR == config.FIGURES_DIR / "phase4_2"
-        assert not bm.PHASE4_2_TABLES_DIR.exists()
-        assert not bm.PHASE4_2_FIGURES_DIR.exists()
+        # Phase 4.2 benchmark was authorized and executed; outputs must stay inside nested dirs
+        assert bm.PHASE4_2_TABLES_DIR.is_dir()
+        assert bm.PHASE4_2_STRAT_DIR.is_dir()
+        assert bm.PHASE4_2_TEMP_DIR.is_dir()
+        assert bm.PHASE4_2_FIGURES_DIR.is_dir()
+        for flat_forbidden in (
+            config.TABLES_DIR / "fold_metrics.csv",
+            config.TABLES_DIR / "fold_predictions.csv",
+            config.TABLES_DIR / "compare_cv_results.csv",
+            config.FIGURES_DIR / "confusion_matrix.png",
+            config.FIGURES_DIR / "cv_results_comparison.png",
+        ):
+            assert not flat_forbidden.exists(), f"Phase 4.2 leaked to flat path: {flat_forbidden}"
 
 
 class TestPhase42FoldValidationAndLeakage:
@@ -314,10 +326,34 @@ class TestPhase42SyntheticSmokeAndAggregation:
             assert pd.isna(mrow["do_early_stopping_"])
             assert pd.isna(mrow["n_iter_"])
 
-    def test_no_phase4_2_benchmark_outputs_exist(self) -> None:
-        assert not bm.PHASE4_2_TABLES_DIR.exists()
-        assert not bm.PHASE4_2_FIGURES_DIR.exists()
-        assert not bm.PHASE4_2_REPORT_PATH.exists()
+    def test_authorized_phase4_2_benchmark_outputs_exist_and_valid(self) -> None:
+        expected_files = [
+            bm.PHASE4_2_TABLES_DIR / "phase4_2_manifest.json",
+            bm.PHASE4_2_TABLES_DIR / "compare_cv_combined.csv",
+            bm.PHASE4_2_STRAT_DIR / "fold_metrics.csv",
+            bm.PHASE4_2_STRAT_DIR / "fold_predictions.csv.gz",
+            bm.PHASE4_2_STRAT_DIR / "repeat_oof_metrics.csv",
+            bm.PHASE4_2_STRAT_DIR / "compare_cv_results.csv",
+            bm.PHASE4_2_STRAT_DIR / "confusion_matrices.csv",
+            bm.PHASE4_2_TEMP_DIR / "fold_metrics.csv",
+            bm.PHASE4_2_TEMP_DIR / "fold_predictions.csv.gz",
+            bm.PHASE4_2_TEMP_DIR / "compare_cv_results.csv",
+            bm.PHASE4_2_TEMP_DIR / "confusion_matrices.csv",
+            bm.PHASE4_2_FIGURES_DIR / "confusion_matrices_set_A_B_C.png",
+            bm.PHASE4_2_FIGURES_DIR / "cv_results_comparison_stratified.png",
+            bm.PHASE4_2_FIGURES_DIR / "cv_results_comparison_temporal.png",
+            bm.PHASE4_2_REPORT_PATH,
+        ]
+        for path in expected_files:
+            assert path.exists(), f"Missing authorized Phase 4.2 artifact: {path}"
+            assert path.stat().st_size > 0, f"Empty authorized Phase 4.2 artifact: {path}"
+
+        manifest = json.loads((bm.PHASE4_2_TABLES_DIR / "phase4_2_manifest.json").read_text(encoding="utf-8"))
+        assert manifest["final_test_accessed"] is False
+        assert manifest["n_configs"] == 40
+        assert manifest["n_stratified_fits"] == 1200
+        assert manifest["n_temporal_fits"] == 200
+        assert manifest["total_fits"] == 1400
 
 
 def _make_syn_stratified_csv(tmp_path: Path) -> tuple[set[int], Path]:

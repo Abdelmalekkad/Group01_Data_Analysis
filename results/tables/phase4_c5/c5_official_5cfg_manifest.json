@@ -1,0 +1,74 @@
+{
+  "title": "Official Step 11.2 (C5) \u2014 Five Approved Configurations",
+  "script": "src/phase4_c5_official_5cfg.py",
+  "generated_utc": "2026-12-26T16:53:15.128417+00:00",
+  "refit_performed": false,
+  "final_test_accessed": false,
+  "historical_315_fit_outputs_preserved": true,
+  "n_official_configs": 5,
+  "n_validation_strategies": 2,
+  "n_stratified_fold_rows": 150,
+  "n_temporal_fold_rows": 25,
+  "total_fold_rows_extracted": 175,
+  "official_configurations": [
+    {
+      "order": 1,
+      "label": "LR (StandardScaler + balanced)",
+      "model_name": "logistic_regression",
+      "scaling_mode": "standard",
+      "use_class_weight": true,
+      "class_weight_policy": "balanced",
+      "baseline_config_id": "lr__setB__standard__cw",
+      "c5_config_id": "lr__setB_diurnal__standard__cw"
+    },
+    {
+      "order": 2,
+      "label": "KNN (StandardScaler + unweighted)",
+      "model_name": "knn",
+      "scaling_mode": "standard",
+      "use_class_weight": false,
+      "class_weight_policy": "none",
+      "baseline_config_id": "knn__setB__standard__unw",
+      "c5_config_id": "knn__setB_diurnal__standard__unw"
+    },
+    {
+      "order": 3,
+      "label": "DT (unscaled + balanced)",
+      "model_name": "decision_tree",
+      "scaling_mode": "none",
+      "use_class_weight": true,
+      "class_weight_policy": "balanced",
+      "baseline_config_id": "dt__setB__none__cw",
+      "c5_config_id": "dt__setB_diurnal__none__cw"
+    },
+    {
+      "order": 4,
+      "label": "RF (unscaled + balanced_subsample)",
+      "model_name": "random_forest",
+      "scaling_mode": "none",
+      "use_class_weight": true,
+      "class_weight_policy": "balanced_subsample",
+      "baseline_config_id": "rf__setB__none__cw",
+      "c5_config_id": "rf__setB_diurnal__none__cw"
+    },
+    {
+      "order": 5,
+      "label": "HGB (unscaled + balanced)",
+      "model_name": "hist_gradient_boosting",
+      "scaling_mode": "none",
+      "use_class_weight": true,
+      "class_weight_policy": "balanced",
+      "baseline_config_id": "hgb__setB__none__cw",
+      "c5_config_id": "hgb__setB_diurnal__none__cw"
+    }
+  ],
+  "source_artifacts_sha256": {
+    "historical_c5_fold_metrics": "15aa6b8d52850c3f5cd4e31c484d9f2efeaba870166437f58242bd5f673b45ff",
+    "historical_c5_compare_cv": "cf75692251c5cc0708b29008060c149d68b6b2061f845b8c06263f2886cecff2",
+    "historical_c5_delta": "2f6febd27aa3164472c1e6e909a0452ac1d4c558bc3466dd027435a0c3570bfc",
+    "historical_c5_manifest": "54f67dbce7aa651518455b12e932a864310c2b2c66f0fd889a085dbb33cc9360",
+    "phase4_2_stratified_compare_cv": "dab923454f5701053c3fde09f9ace98ee242bdad4893cf8146cf5ba74ba484eb",
+    "phase4_2_temporal_compare_cv": "9cff39000d276693d1920fa16a4b8e52438886f2c068c3ef529cfad00c1f86ce"
+  },
+  "metric_provenance": "Baseline Set B (19 features) metrics originate from frozen Phase 4.2 outputs (results/tables/phase4_2/{stratified,temporal}/{compare_cv_results,fold_metrics}.csv). Variant Set B + {hour_sin, hour_cos} (21 features) metrics originate from the preserved historical 315-fit C5 experiment outputs (results/tables/phase4_c5/c5_*.csv)."
+}

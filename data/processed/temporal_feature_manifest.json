@@ -1,0 +1,85 @@
+{
+  "step": "Step 10 \u2014 Temporal Feature Engineering (Development Rows Only)",
+  "script": "src/temporal_features.py",
+  "script_version": "1.1.0",
+  "generated_utc": "2026-12-26T16:53:09.284076+00:00",
+  "scope": "development_only",
+  "source_index": "data/processed/dev_index.csv",
+  "source_index_sha256": "2fe5550a2cccfdce90caa88d55b15d553a6bdec2b68d56a719bd7fae49ecc82a",
+  "source_csv": "data/processed/data_clean.csv",
+  "source_csv_sha256": "ba6db514f4c53b76f330f0864402842c45002a055d0aa080cfe0fbfb20a7d6a4",
+  "raw_dataset_sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+  "output_csv": "data/processed/temporal_features.csv",
+  "output_csv_sha256": "165fe141d2720f0d53823cc20eba827052288035338dd35d9b908ed03a5cdefd",
+  "row_count": 11962,
+  "gap_rows_excluded": 48,
+  "test_rows_excluded": 2990,
+  "columns": [
+    "row_id",
+    "timestamp",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "target_accessed": false,
+  "final_test_accessed": false,
+  "source_columns_used": [
+    "row_id",
+    "timestamp"
+  ],
+  "generated_features": [
+    {
+      "name": "hour_sin",
+      "formula": "sin(2 * pi * (hour + minute / 60 + second / 3600) / 24)",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "dtype": "float64",
+      "n_missing": 0
+    },
+    {
+      "name": "hour_cos",
+      "formula": "cos(2 * pi * (hour + minute / 60 + second / 3600) / 24)",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "dtype": "float64",
+      "n_missing": 0
+    }
+  ],
+  "fractional_hour_note": "Uses continuous fractional hour (hour + minute/60 + second/3600) to distinguish all 48 half-hour slots smoothly on the verified 30-minute timeline; agrees identically with integer sin(2*pi*hour/24) and cos(2*pi*hour/24) at :00 timestamps.",
+  "lag_direction": "none (contemporaneous deterministic function of current timestamp t)",
+  "lookback_window_steps": 0,
+  "temporal_gap_impact": "None \u2014 48-row (24 h) global gap requirement remains fully valid.",
+  "grouping_by_sensor": "Not applicable to hour_sin/hour_cos (timestamp-only deterministic transform). No sensor-grouped lags were created.",
+  "boundary_handling": "Zero initial dev rows dropped; zero NaN values; zero cross-fold shifting.",
+  "availability_assumption": "Current observation timestamp t is always known at prediction time (h = 0 concurrent classification). Zero future information, zero gap rows, and zero final-test rows are included in temporal_features.csv.",
+  "omitted_lag_features": {
+    "omitted": [
+      "lag_1",
+      "lag_2",
+      "rolling_statistics"
+    ],
+    "status": "SCIENTIFICALLY_JUSTIFIED_OMISSION",
+    "reasons": [
+      "Individual sensor observations are irregularly spaced (median 630.0 min; only 3.32% of consecutive pairs are 30 min), invalidating fixed-step within-sensor lag-1/lag-2 semantics.",
+      "Within-sensor lag-1 diagnostic associations are negligible (|r| <= 0.0226).",
+      "On the global 30-min axis, consecutive rows originate from different sensor nodes, and after removing the 48 half-hour slot means, residual linear autocorrelations drop to |r| <= 0.0118 (lag-1) and <= 0.0102 (lag-2)."
+    ]
+  },
+  "phase2_justification_evidence": {
+    "global_axis_regular_30min": "True",
+    "within_sensor_median_diff_min": 630.0,
+    "within_sensor_exact_30min_pct": 3.32,
+    "within_sensor_lag1_max_abs_r": 0.022634,
+    "strongly_cyclostationary_vars_count": 7,
+    "diurnal_var_explained_pct_min": 28.79,
+    "diurnal_var_explained_pct_max": 95.53,
+    "deseasonalized_resid_lag1_max_abs_r": 0.011759,
+    "deseasonalized_resid_lag2_max_abs_r": 0.010175,
+    "target_hourly_chi2_stat": 5953.0665,
+    "target_hourly_p_value_display": "<1e-300",
+    "target_hourly_note": "Cramer's V=0.3150. Strong diurnal class shift (Heat_Stress midday; High_Humidity nighttime). Note: consecutive rows exhibit serial autocorrelation (Heat_Stress/High_Humidity lag-1 AC ~0.14), so naive chi2 violates strict independence; rely on Cramer's V effect size."
+  }
+}

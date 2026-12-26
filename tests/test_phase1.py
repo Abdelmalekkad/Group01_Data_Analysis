@@ -248,7 +248,16 @@ class TestPhase1TablesAndManifest:
             assert path.exists(), f"Missing authorized Phase 3 artifact: {path}"
             assert path.stat().st_size > 0, f"Empty authorized Phase 3 artifact: {path}"
 
-        # Unauthorized Phase 3 variants and Phase 4 / model artifacts must still be absent
+        # Step 10 temporal features (hour_sin, hour_cos) were subsequently authorized
+        authorized_step10 = [
+            config.PROCESSED_DIR / "temporal_features.csv",
+            config.PROCESSED_DIR / "temporal_feature_manifest.json",
+        ]
+        for path in authorized_step10:
+            assert path.exists(), f"Missing authorized Step 10 artifact: {path}"
+            assert path.stat().st_size > 0, f"Empty authorized Step 10 artifact: {path}"
+
+        # Unauthorized Phase 3 variants and flat Phase 4 / model artifacts must still be absent
         forbidden = [
             config.PROCESSED_DIR / "splits_spatial.csv",
             config.PROCESSED_DIR / "splits_spatial.json",
@@ -256,8 +265,6 @@ class TestPhase1TablesAndManifest:
             config.PROCESSED_DIR / "splits_stratified_5f.json",
             config.PROCESSED_DIR / "splits_id_isolation_sensor.csv",
             config.PROCESSED_DIR / "splits_id_isolation_zone.csv",
-            config.PROCESSED_DIR / "temporal_features.csv",
-            config.PROCESSED_DIR / "temporal_feature_manifest.json",
             config.TABLES_DIR / "fold_metrics.csv",
             config.TABLES_DIR / "fold_predictions.csv",
             config.TABLES_DIR / "compare_cv_results.csv",

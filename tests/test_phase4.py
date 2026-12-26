@@ -246,9 +246,15 @@ class TestFoldSafePreprocessing:
                 assert np.allclose(scaler.mean_, expected_mean)
 
     def test_no_phase4_experiment_outputs_created(self) -> None:
-        forbidden_outputs = [
+        # Step 10 temporal features (hour_sin, hour_cos) were subsequently authorized
+        for path in (
             config.PROCESSED_DIR / "temporal_features.csv",
             config.PROCESSED_DIR / "temporal_feature_manifest.json",
+        ):
+            assert path.exists(), f"Missing authorized Step 10 artifact: {path}"
+            assert path.stat().st_size > 0, f"Empty authorized Step 10 artifact: {path}"
+
+        forbidden_outputs = [
             config.PROCESSED_DIR / "phase4_experiment_config.json",
             config.TABLES_DIR / "fold_metrics.csv",
             config.TABLES_DIR / "fold_predictions.csv",
