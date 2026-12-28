@@ -1,90 +1,81 @@
-# Precision Agriculture Mini-Project
+# Group01_Data_Analysis — Precision Agriculture Monitoring Using Machine Learning Models (Part 1)
 
-Reproducible machine-learning data analysis pipeline for the Precision Agriculture dataset (`15,000 × 32`, target: `environmental_condition`), strictly gated by scientific validity and zero-leakage controls.
-
-**Current Status:** Phases 1 and 2 (plus independent audit corrections) are **complete and verified**. **Phase 3 (splitting) and Phase 4 (modelling) have NOT started** and await instructor clarification on unresolved assignment questions.
-
----
-
-## 1. Environment Setup (`.venv`)
-
-- **Verified runtime:** Python `3.14.3`
-- **Dependencies:** Pinned in [`requirements.txt`](requirements.txt) (no pre-release packages).
-
-```powershell
-# 1. Create and activate virtual environment (Windows PowerShell)
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 2. Install pinned dependencies
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+**Group:** `Group01`  
+**Team Members:** BENRAHMOUNE Anes & KADDOUR Abdelmalek Islam  
+**Program / Academic Year:** ING2 — Academic Year 2026–2027  
+**Target Column:** `environmental_condition` (`Optimal`, `Dry_Stress`, `Adverse`, `High_Humidity`, `Heat_Stress`)  
+**Scope:** Part 1 complete (Phases 1–4, Steps 1–11). Part 2 (Steps A–E) is deferred; `Data/processed/test_index.csv` (`2,990` rows) was never accessed during Part 1 modeling (`final_test_accessed = False`).
 
 ---
 
-## 2. Reproducible Execution Order
-
-Run all scripts from the repository root (`Precision_Agriculture_Project/`):
-
-```powershell
-# Phase 1 — Raw Integrity Audit, Permanent row_id, Deterministic Cleaning & EDA
-.\.venv\Scripts\python.exe -m src.phase1_prepare_data
-
-# Phase 2 — Time Axis, Spatial/Sensor Diagnostics, Cyclostationarity & ±6h Lead-Lag
-.\.venv\Scripts\python.exe -m src.phase2_temporal_spatial
-
-# Automated Verification Suite (Phase 1 + Phase 2 numerical & leakage checks)
-.\.venv\Scripts\pytest.exe -v
-```
-
----
-
-## 3. Project Structure
+## 1. Directory Contents
 
 ```text
-Precision_Agriculture_Project/
-├── AGENTS.md                        # Non-negotiable engineering & scientific rules
-├── pyproject.toml                   # Pytest pythonpath configuration
-├── requirements.txt                 # Pinned stable Python dependencies
-├── instructions/
-│   └── Detailled workfolw_Part1_Mini project.pdf
-├── data/
-│   ├── raw/precision_agriculture_dataset.csv   # IMMUTABLE (SHA-256 verified)
-│   └── processed/
-│       ├── data_clean.csv           # 15,000 x 25 (zero leakage, zero learned transforms)
-│       ├── data_metadata.csv        # 15,000 x 7 (spatial/sensor/status audit metadata)
-│       ├── excluded_irrigation_leakage_audit.csv  # 15,000 x 10 (audit-only leakage vars)
-│       └── dataset_manifest.json    # Checksums, schemas, and unresolved ambiguities
-├── src/
-│   ├── config.py
-│   ├── phase1_prepare_data.py
-│   └── phase2_temporal_spatial.py
-├── results/
-│   ├── figures/                     # Phase 1 EDA + Phase 2 required figures
-│   ├── tables/                      # Quality, exploratory, spatial, temporal & lead-lag CSVs
-│   └── reports/                     # phase1_verification_report.md, phase2_verification_report.md
-├── docs/
-│   ├── audit_and_implementation_plan.md
-│   ├── master_checklist.md
-│   ├── spatial_group_decision.md
-│   ├── independent_phase1_phase2_audit.md
-│   ├── audit_issues_and_corrections.md
-│   ├── phase3_readiness_recommendations.md
-│   └── audit_corrections_verification.md
-└── tests/
-    ├── test_phase1.py
-    └── test_phase2.py
+Group01_Data_Analysis/
+├── README.md
+├── requirements.txt
+├── Report/
+│   ├── Group01_Report.pdf               # Complete Part 1 technical report (PDF)
+│   ├── Group01_Report.docx              # Editable Word document
+│   ├── spatial_group_decision.md        # Step 2 / Step 8 spatial validation decision
+│   └── phase3_decision_report.md        # Phase 3 split & target leakage audit report
+├── Presentation/
+│   ├── Group01_Presentation.pptx        # Oral defense slides (PPTX)
+│   └── Group01_Presentation.pdf         # Exported PDF slides
+├── Source_Code/
+│   ├── __init__.py
+│   ├── config.py                        # Paths, immutable SHA-256 baseline & domain rules
+│   ├── phase1_prepare_data.py           # Phase 1 integrity audit, cleaning & EDA
+│   ├── phase2_temporal_spatial.py       # Phase 2 time-axis, spatial, seasonality & lead-lag
+│   ├── phase3_build_splits.py           # Phase 3 dev/gap/test & CV split generation
+│   ├── phase4_config.py                 # Immutable feature sets A/B/C & model specs
+│   ├── preprocessing.py                 # Fold-safe ColumnTransformer + Pipeline builders
+│   ├── phase4_2_benchmark.py            # Controlled 40-config (1,400-fit) CV benchmark
+│   ├── temporal_features.py             # Step 10 dev-only hour_sin & hour_cos generator
+│   ├── phase4_c5_experiment.py          # Step 11.2 C5 diurnal experiment (315 fits)
+│   ├── phase4_c5_official_5cfg.py       # Official 5-config C5 extraction
+│   └── Part1_Workflow_Walkthrough.ipynb # Executable read-only Part 1 walkthrough notebook
+├── Data/
+│   ├── raw/precision_agriculture_dataset.csv   # Original immutable CSV (15,000 x 32)
+│   └── processed/                              # data_clean, metadata, splits, manifests, temporal_features
+└── Results/
+    ├── Figures/                         # All 18 generated figures (.png and .pdf)
+    └── Tables/                          # All EDA, diagnostic, split, Phase 4.2 & C5 CSV/JSON files
 ```
 
 ---
 
-## 4. Critical Dataset & Methodological Safeguards
+## 2. Environment Setup & Reproducibility Commands
 
-- **Immutable raw dataset:** `data/raw/precision_agriculture_dataset.csv` (`SHA-256: f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2`).
-- **Direct actuation leakage excluded:** `irrigation_status`, `irrigation_amount_l`, and `water_flow_rate_l_min` match `environmental_condition == "Dry_Stress"` on `15,000 / 15,000` rows (`100%`) and are isolated in `excluded_irrigation_leakage_audit.csv`.
-- **Deterministic target-rule inputs retained & flagged:** `soil_moisture_pct`, `air_temperature_c`, and `relative_humidity_pct` deterministically generate the target (`6` strict / `9` mixed inequality exceptions; all `15` lie on 2-decimal rounding boundaries). They are retained unmodified in `data_clean.csv`; simultaneous inputs do not demonstrate future forecasting.
-- **Global vs within-sensor time axis:** Global timeline is exact `30 min` (`0` missing slots), whereas within-sensor intervals are irregular (`median = 630 min`; `3.32%` are `30 min`).
-- **No valid geographical spatial groups:** All `30` sensors appear in all `5` zones (`0/30` fixed locations, `10/10` overlapping zone bounding boxes).
-- **Cyclostationarity:** Diurnal variables follow strong 24-hour cycles; after removing 48 half-hour slot means, short-lag linear autocorrelation drops to `|r| <= 0.012`.
-- **Missing reference docs:** `instructions/project_requirements.pdf`, `instructions/All files_CSV.pdf`, and `Precision Agriculture Monitoring mini_project.pdf` were unavailable during Phases 1–2.
+- **Verified Runtime:** Python `3.14.3` | **Random Seed:** `random_state = 42`
+- **Raw Dataset SHA-256:** `f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2`
+
+```powershell
+# 1. Create virtual environment & install dependencies
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 2. Pin single-threaded BLAS on Windows (recommended for memory stability)
+$env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"; $env:MKL_NUM_THREADS="1"
+
+# 3. Reproduce full Part 1 workflow from Group01_Data_Analysis/
+python -m Source_Code.phase1_prepare_data
+python -m Source_Code.phase2_temporal_spatial
+python -m Source_Code.phase3_build_splits --dev-test-rule ratio:0.80 --stratified-mode 10x3 --prediction-horizon-steps 0 --spatial-stress-test-mode none --gap-rows 48 --lookback-window-steps 0
+python -m Source_Code.phase4_2_benchmark --confirm-execute
+python -m Source_Code.temporal_features
+python -m Source_Code.phase4_c5_experiment --confirm-execute
+python -m Source_Code.phase4_c5_official_5cfg
+```
+
+---
+
+## 3. Workflow Output Mapping Notes
+
+- **Step 11.4 Evaluation Tables (`Results/Tables/phase4_2/`):**
+  - `stratified/fold_metrics.csv` (`1,200` rows) and `temporal/fold_metrics.csv` (`200` rows)
+  - `stratified/fold_predictions.csv.gz` and `temporal/fold_predictions.csv.gz` (deterministic gzip `%.10f`, `mtime=0`, kept compressed so repository files stay under 100 MB)
+  - `stratified/compare_cv_results.csv`, `temporal/compare_cv_results.csv`, and combined `compare_cv_combined.csv`
+- **Step 11.4 Figures (`Results/Figures/`):**
+  - `confusion_matrices_set_A_B_C.{png,pdf}`, `cv_results_comparison_stratified.{png,pdf}`, `cv_results_comparison_temporal.{png,pdf}`, plus `c5_official_5cfg_comparison.{png,pdf}` and all Phase 1–2 PNG/PDF diagnostics.
