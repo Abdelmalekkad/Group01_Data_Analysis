@@ -58,9 +58,9 @@ from sklearn.metrics import (
     precision_recall_fscore_support,
 )
 
-from src import config
-from src import phase4_config as p4c
-from src import preprocessing as prep
+from Source_Code import config
+from Source_Code import phase4_config as p4c
+from Source_Code import preprocessing as prep
 
 logger = logging.getLogger("phase4_2")
 

@@ -28,7 +28,7 @@ from sklearn.preprocessing import OneHotEncoder, RobustScaler, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.utils.class_weight import compute_sample_weight
 
-from src import phase4_config as p4c
+from Source_Code import phase4_config as p4c
 
 
 def get_feature_set(name: p4c.FeatureSetName) -> p4c.FeatureSetSpec:

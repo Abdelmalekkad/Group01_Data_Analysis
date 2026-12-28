@@ -29,7 +29,7 @@ from sklearn.model_selection import (
     TimeSeriesSplit,
 )
 
-from src import config
+from Source_Code import config
 
 logger = logging.getLogger("phase3")
 

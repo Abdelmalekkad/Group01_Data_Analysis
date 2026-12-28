@@ -30,7 +30,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src import config
+from Source_Code import config
 
 SCRIPT_VERSION = "1.1.0"
 DEV_INDEX_CSV = config.PROCESSED_DIR / "dev_index.csv"
@@ -217,7 +217,7 @@ def generate_temporal_features(
 
     manifest: dict[str, Any] = {
         "step": "Step 10 — Temporal Feature Engineering (Development Rows Only)",
-        "script": "src/temporal_features.py",
+        "script": "Source_Code/temporal_features.py",
         "script_version": SCRIPT_VERSION,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "scope": "development_only",

@@ -31,7 +31,7 @@ from statsmodels.stats.diagnostic import acorr_ljungbox
 from statsmodels.tsa.stattools import acf, adfuller, kpss, pacf
 from statsmodels.tools.sm_exceptions import InterpolationWarning
 
-from src import config
+from Source_Code import config
 
 logger = logging.getLogger("phase2")
 

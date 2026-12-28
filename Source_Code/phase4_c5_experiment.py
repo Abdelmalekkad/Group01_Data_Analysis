@@ -49,11 +49,11 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
-from src import config
-from src import phase4_2_benchmark as bm
-from src import phase4_config as p4c
-from src import preprocessing as prep
-from src import temporal_features as tf
+from Source_Code import config
+from Source_Code import phase4_2_benchmark as bm
+from Source_Code import phase4_config as p4c
+from Source_Code import preprocessing as prep
+from Source_Code import temporal_features as tf
 
 PHASE4_C5_TABLES_DIR = config.TABLES_DIR / "phase4_c5"
 PHASE4_C5_FIGURES_DIR = config.FIGURES_DIR / "phase4_c5"
@@ -474,7 +474,7 @@ def run_c5_experiment() -> dict[str, Any]:
 
     manifest: dict[str, Any] = {
         "experiment": "Step 11.2 C5 — Controlled Set B vs Set B + Diurnal Features",
-        "script": "src/phase4_c5_experiment.py",
+        "script": "Source_Code/phase4_c5_experiment.py",
         "started_utc": started_utc,
         "finished_utc": datetime.now(timezone.utc).isoformat(),
         "elapsed_seconds": round(elapsed_total, 3),

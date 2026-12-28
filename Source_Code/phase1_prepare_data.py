@@ -28,7 +28,7 @@ import seaborn as sns
 import scipy
 from scipy import stats
 
-from src import config
+from Source_Code import config
 
 logger = logging.getLogger("phase1")
 
@@ -940,7 +940,7 @@ def build_manifest(
         "manifest_version": "1.0.0",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "phase": "Phase 1 — Initial Data Preparation Only",
-        "script": "src/phase1_prepare_data.py",
+        "script": "Source_Code/phase1_prepare_data.py",
         "script_version": config.SCRIPT_VERSION,
         "random_seed": config.RANDOM_SEED,
         "environment": {

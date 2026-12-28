@@ -27,9 +27,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src import config
-from src import phase4_2_benchmark as bm
-from src import preprocessing as prep
+from Source_Code import config
+from Source_Code import phase4_2_benchmark as bm
+from Source_Code import preprocessing as prep
 
 TABLES_DIR = config.TABLES_DIR / "phase4_c5"
 FIGURES_DIR = config.FIGURES_DIR / "phase4_c5"
@@ -247,7 +247,7 @@ def extract_official_5cfg(*, overwrite: bool = False) -> dict[str, Any]:
 
     manifest: dict[str, Any] = {
         "title": "Official Step 11.2 (C5) — Five Approved Configurations",
-        "script": "src/phase4_c5_official_5cfg.py",
+        "script": "Source_Code/phase4_c5_official_5cfg.py",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "refit_performed": False,
         "final_test_accessed": False,

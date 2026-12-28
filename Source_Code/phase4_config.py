@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from src import config
+from Source_Code import config
 
 # Approved Phase 4 working baseline (synced with verified Phase 3 configs)
 TASK_FRAMING: str = "concurrent_multiclass_classification"

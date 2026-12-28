@@ -2,16 +2,18 @@
 
 from pathlib import Path
 
-# Project paths (all relative to repository root; no hardcoded user paths)
+# Project paths (supports both dev repo layout and Group01_Data_Analysis submission layout)
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
-DATA_DIR: Path = PROJECT_ROOT / "data"
+_ROOT_DIR_NAMES: set[str] = {p.name for p in PROJECT_ROOT.iterdir() if p.is_dir()}
+_SUBMISSION_LAYOUT: bool = "Results" in _ROOT_DIR_NAMES and "results" not in _ROOT_DIR_NAMES
+DATA_DIR: Path = PROJECT_ROOT / ("Data" if _SUBMISSION_LAYOUT else "data")
 RAW_DATA_PATH: Path = DATA_DIR / "raw" / "precision_agriculture_dataset.csv"
 PROCESSED_DIR: Path = DATA_DIR / "processed"
-RESULTS_DIR: Path = PROJECT_ROOT / "results"
-TABLES_DIR: Path = RESULTS_DIR / "tables"
-FIGURES_DIR: Path = RESULTS_DIR / "figures"
-REPORTS_DIR: Path = RESULTS_DIR / "reports"
-DOCS_DIR: Path = PROJECT_ROOT / "docs"
+RESULTS_DIR: Path = PROJECT_ROOT / ("Results" if _SUBMISSION_LAYOUT else "results")
+TABLES_DIR: Path = RESULTS_DIR / ("Tables" if _SUBMISSION_LAYOUT else "tables")
+FIGURES_DIR: Path = RESULTS_DIR / ("Figures" if _SUBMISSION_LAYOUT else "figures")
+REPORTS_DIR: Path = PROJECT_ROOT / ("Report" if _SUBMISSION_LAYOUT else "results/reports")
+DOCS_DIR: Path = PROJECT_ROOT / ("Report" if _SUBMISSION_LAYOUT else "docs")
 INSTRUCTIONS_DIR: Path = PROJECT_ROOT / "instructions"
 
 # Verified raw dataset integrity baseline
